@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="mr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Akola Trade License Survey</title>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+
+<body>
+  <div id="app-container">
+    <!-- Toast & Network Status -->
+    <div id="toast"></div>
+    <div class="network-status" id="networkStatus">
+      <span id="networkIndicator" class="indicator online"></span>
+      <span id="lbl_networkStatus">Online</span>
+    </div>
+
+    <header>
+      <div class="header-titles">
+        <h3 id="lbl_corpName">Akola Municipal Corporation</h3>
+        <h4 id="lbl_deptName">Trade License & Market Department</h4>
+        <h2 id="lbl_formName">Business License Survey Form</h2>
+      </div>
+      <div class="header-controls">
+        <select id="langSelect">
+          <option value="mr" selected>मराठी</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </header>
+
+    <main>
+      <!-- Rate Matrix Upload -->
+      <div class="admin-panel">
+        <p id="lbl_rateMatrixUpload">Upload Rate Matrix (Excel)</p>
+        <input type="file" id="rateExcelUpload" accept=".xls,.xlsx">
+        <small id="lbl_activeRates">Active Rates: 0</small>
+        <button type="button" class="btn-clear" id="btnClearRates" style="margin-top: 8px;">Clear Default Rates</button>
+      </div>
+
+      <form id="surveyForm">
+
+        <!-- 2. Property Identification -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_property">1. Property Identification Section</h3>
+          <div class="form-row">
+            <div class="form-group w-50">
+              <label id="lbl_wardNumber">Ward Number *</label>
+              <input type="text" id="wardNumber" required>
+            </div>
+            <div class="form-group w-50">
+              <label id="lbl_propertyNumber">Property Number *</label>
+              <input type="text" id="propertyNumber" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group w-50">
+              <label id="lbl_blockNumber">Block Number</label>
+              <input type="text" id="blockNumber">
+            </div>
+            <div class="form-group w-50">
+              <label id="lbl_plotNumber">Plot Number</label>
+              <input type="text" id="plotNumber">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group w-50">
+              <label id="lbl_shopNumber">Shop/Est Number *</label>
+              <input type="text" id="shopNumber" required>
+            </div>
+            <div class="form-group w-50">
+              <label id="lbl_commNumber">Comm. Est Number</label>
+              <input type="text" id="commNumber">
+            </div>
+          </div>
+          <div class="form-group">
+            <label id="lbl_propDesc">Property Description</label>
+            <textarea id="propDesc" rows="2"></textarea>
+          </div>
+        </section>
+
+        <!-- 3. Owner Details -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_owner">2. Owner Details</h3>
+          <div class="form-group">
+            <label id="lbl_ownerName">Owner Name *</label>
+            <input type="text" id="ownerName" required>
+          </div>
+          <div class="form-group">
+            <label id="lbl_firmName">Business / Firm Name *</label>
+            <input type="text" id="firmName" required>
+          </div>
+          <div class="form-group">
+            <label id="lbl_partnerName">Business Partner Name</label>
+            <input type="text" id="partnerName">
+          </div>
+          <div class="form-group">
+            <label id="lbl_managerName">Manager Name</label>
+            <input type="text" id="managerName">
+          </div>
+          <div class="form-group">
+            <label id="lbl_email">Email ID</label>
+            <input type="email" id="email">
+          </div>
+          <div class="form-group">
+            <label id="lbl_fullAddress">Full Address *</label>
+            <textarea id="fullAddress" rows="3" required></textarea>
+          </div>
+        </section>
+
+        <!-- 4. License Information -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_license">3. License Information</h3>
+          <div class="form-group">
+            <label id="lbl_licenseAvailable">Trade License Available?</label>
+            <div class="radio-group">
+              <label><input type="radio" name="hasLicense" value="Yes" id="hasLicenseY"> <span
+                  id="lbl_yes1">Yes</span></label>
+              <label><input type="radio" name="hasLicense" value="No" id="hasLicenseN" checked> <span
+                  id="lbl_no1">No</span></label>
+            </div>
+          </div>
+          <div id="licenseDetailsBox"
+            style="display: none; margin-top: 15px; padding-top: 15px; border-top: 1px dashed #ccc;">
+            <div class="form-group">
+              <label id="lbl_licenseNumber">License Number</label>
+              <input type="text" id="licenseNumber">
+            </div>
+            <label id="lbl_validityPeriod"
+              style="font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; display: block;">License Validity</label>
+            <div class="form-row">
+              <div class="form-group w-50">
+                <label id="lbl_fromDate">From Date</label>
+                <input type="date" id="fromDate">
+              </div>
+              <div class="form-group w-50">
+                <label id="lbl_toDate">To Date</label>
+                <input type="date" id="toDate">
+              </div>
+            </div>
+          </div>
+          <div class="form-group mt-15">
+            <label id="lbl_startDate">Business Start Date</label>
+            <input type="date" id="startDate">
+          </div>
+        </section>
+
+        <!-- 5. Business Category Selection -->
+        <section class="highlight-box">
+          <h3 class="section-title text-primary" id="lbl_sec_category">4. Business Category Selection</h3>
+          <div class="form-group">
+            <label id="lbl_bizCategory">Category *</label>
+            <select id="bizCategory" required>
+              <option value="">-- Select --</option>
+              <option value="A">A Category – Small & Micro Businesses</option>
+              <option value="B">B Category – Small Industrial Businesses</option>
+              <option value="C">C Category – Medium Industrial Businesses</option>
+              <option value="D">D Category – Large Industrial Businesses</option>
+              <option value="E">E Category – Retail Small Shops</option>
+              <option value="F">F Category – Shops With Multiple Activities</option>
+              <option value="G">G Category – Wholesale Trading</option>
+              <option value="H">H Category – Food Related Shops</option>
+              <option value="I">I Category – Service Businesses</option>
+              <option value="J">J Category – Other Shops</option>
+              <option value="K">K Category – Hotels & Lodging</option>
+              <option value="L">L Category – Restaurants</option>
+              <option value="M">M Category – Lodging + Boarding</option>
+              <option value="N">N Category – Lodging without kitchen</option>
+              <option value="O">O Category – Large Restaurants</option>
+              <option value="P">P Category – Restaurants without kitchen</option>
+              <option value="Q">Q Category – Restaurants without seating</option>
+              <option value="R">R Category – Other special business</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="lbl_bizSubCategory">Sub Category (From Rate Table)</label>
+            <select id="bizSubCategory" disabled>
+              <option value="">-- Select --</option>
+            </select>
+          </div>
+          <div id="rateDisplayNotice" class="info-text"
+            style="display:none; color: green; font-size: 0.85rem; font-weight: 500;">Rate Loaded: ₹<span
+              id="matchedRate">0</span> per sq ft</div>
+        </section>
+
+        <!-- 6. Business Type -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_bizType">5. Business Type</h3>
+          <div class="radio-group wrap">
+            <label><input type="radio" name="bizType" value="Wholesale" required> <span
+                id="lbl_typeWholesale">Wholesale</span></label>
+            <label><input type="radio" name="bizType" value="Retail"> <span id="lbl_typeRetail">Retail</span></label>
+            <label><input type="radio" name="bizType" value="Agent Stockist"> <span id="lbl_typeAgent">Agent
+                Stockist</span></label>
+          </div>
+        </section>
+
+        <!-- 7. Ownership Type -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_ownership">6. Ownership Type</h3>
+          <div class="radio-group wrap">
+            <label><input type="radio" name="ownershipType" value="Owner" id="ownOwner" required> <span
+                id="lbl_ownOwner">Owner</span></label>
+            <label><input type="radio" name="ownershipType" value="Partner" id="ownPartner"> <span
+                id="lbl_ownPartner">Partner</span></label>
+            <label><input type="radio" name="ownershipType" value="Renter" id="ownRenter"> <span
+                id="lbl_ownRenter">Renter</span></label>
+          </div>
+          <div id="rentAmountBox" style="display: none; margin-top: 15px;">
+            <div class="form-group">
+              <label id="lbl_rentAmount">Monthly Rent Amount (₹)</label>
+              <input type="number" id="rentAmount" min="0">
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Business Status -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_status">7. Business Status</h3>
+          <div class="radio-group">
+            <label><input type="radio" name="bizStatus" value="Permanent" required> <span
+                id="lbl_statusPerm">Permanent</span></label>
+            <label><input type="radio" name="bizStatus" value="Temporary"> <span
+                id="lbl_statusTemp">Temporary</span></label>
+          </div>
+        </section>
+
+        <!-- 9. Identification Details -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_id">8. Identification Details</h3>
+          <div class="form-group">
+            <label id="lbl_tin">TIN / GST Number</label>
+            <input type="text" id="tinGst">
+          </div>
+          <div class="form-group">
+            <label id="lbl_mobile">Mobile Number *</label>
+            <input type="tel" id="mobile" required>
+          </div>
+          <div class="form-group">
+            <label id="lbl_aadhaar">Aadhaar Number</label>
+            <input type="text" id="aadhaar" pattern="[0-9]{12}" maxlength="12">
+          </div>
+          <div class="form-group">
+            <label id="lbl_pan">PAN Number</label>
+            <input type="text" id="pan">
+          </div>
+          <div class="form-group">
+            <label id="lbl_shopAct">Shop Act Number</label>
+            <input type="text" id="shopAct">
+          </div>
+        </section>
+
+        <!-- 10. Certificates -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_certs">9. Certificates</h3>
+          <div class="form-group">
+            <label id="lbl_fireCert">Fire Safety Certificate</label>
+            <div class="radio-group">
+              <label><input type="radio" name="hasFire" value="Yes" id="fireY"> <span id="lbl_yes2">Yes</span></label>
+              <label><input type="radio" name="hasFire" value="No" id="fireN" checked> <span
+                  id="lbl_no2">No</span></label>
+            </div>
+          </div>
+          <div class="form-group" id="fireDateBox" style="display: none;">
+            <label id="lbl_fireDate">Fire Certificate Date</label>
+            <input type="date" id="fireDate">
+          </div>
+
+          <div class="form-group mt-15">
+            <label id="lbl_pollCert">Pollution Certificate</label>
+            <div class="radio-group">
+              <label><input type="radio" name="hasPollution" value="Yes" id="pollY"> <span
+                  id="lbl_yes3">Yes</span></label>
+              <label><input type="radio" name="hasPollution" value="No" id="pollN" checked> <span
+                  id="lbl_no3">No</span></label>
+            </div>
+          </div>
+          <div class="form-group" id="pollDateBox" style="display: none;">
+            <label id="lbl_pollDate">Pollution Certificate Date</label>
+            <input type="date" id="pollDate">
+          </div>
+        </section>
+
+        <!-- 11. Business Infrastructure -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_infra">10. Business Infrastructure</h3>
+          <div class="form-group">
+            <label id="lbl_addEquip">Additional Equipment</label>
+            <div class="radio-group">
+              <label><input type="radio" name="hasEquip" value="Yes"> <span id="lbl_yes4">Yes</span></label>
+              <label><input type="radio" name="hasEquip" value="No" checked> <span id="lbl_no4">No</span></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label id="lbl_electricity">Electricity Connection</label>
+            <div class="radio-group">
+              <label><input type="radio" name="hasElec" value="Yes"> <span id="lbl_yes5">Yes</span></label>
+              <label><input type="radio" name="hasElec" value="No" checked> <span id="lbl_no5">No</span></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label id="lbl_primaryAct">Primary Business Activity</label>
+            <div class="radio-group">
+              <label><input type="radio" name="isPrimary" value="Yes"> <span id="lbl_yes6">Yes</span></label>
+              <label><input type="radio" name="isPrimary" value="No" checked> <span id="lbl_no6">No</span></label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. Employees and Machines -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_emp">11. Employees & Machines</h3>
+          <div class="form-row">
+            <div class="form-group w-50">
+              <label id="lbl_empMale">Male Employees</label>
+              <input type="number" id="empMale" min="0" value="0">
+            </div>
+            <div class="form-group w-50">
+              <label id="lbl_empFemale">Female Employees</label>
+              <input type="number" id="empFemale" min="0" value="0">
+            </div>
+          </div>
+          <div class="form-group mt-15">
+            <label id="lbl_hasMachine">Machine Used?</label>
+            <div class="radio-group">
+              <label><input type="radio" name="hasMachine" value="Yes" id="machY"> <span
+                  id="lbl_yes7">Yes</span></label>
+              <label><input type="radio" name="hasMachine" value="No" id="machN" checked> <span
+                  id="lbl_no7">No</span></label>
+            </div>
+          </div>
+          <div class="form-group" id="machineCountBox" style="display: none;">
+            <label id="lbl_machCount">Machine Count</label>
+            <input type="number" id="machineCount" min="1">
+          </div>
+        </section>
+
+        <!-- 13. Advertisement Board -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_ad">12. Advertisement Board Details</h3>
+          <div class="form-group">
+            <label id="lbl_adType">Board Type</label>
+            <input type="text" id="adType">
+          </div>
+          <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 5px;" id="lbl_adSize">Board
+            Size</label>
+          <div class="form-row">
+            <div class="form-group w-50">
+              <label id="lbl_adLen">Length (ft)</label>
+              <input type="number" id="adLength" min="0">
+            </div>
+            <div class="form-group w-50">
+              <label id="lbl_adWid">Width (ft)</label>
+              <input type="number" id="adWidth" min="0">
+            </div>
+          </div>
+          <div class="form-group">
+            <label id="lbl_adCount">Number of Boards</label>
+            <input type="number" id="adCount" min="0" value="0">
+          </div>
+        </section>
+
+        <!-- 14 & 15. Shop Area & Rate Calculation -->
+        <section class="calc-section">
+          <h3 class="section-title text-white" id="lbl_sec_area">13. Shop Area & 14. Rate Calc</h3>
+          <div class="form-row align-items-end">
+            <div class="form-group w-50">
+              <label class="text-white" id="lbl_areaSqft">Area in Sq. Feet *</label>
+              <input type="number" id="areaSqft" min="1" required>
+            </div>
+            <div class="form-group w-50">
+              <label class="text-white" id="lbl_areaSqm">Area in Sq. Meter</label>
+              <input type="number" id="areaSqm" min="0" step="0.01" readonly
+                style="background: rgba(255,255,255,0.2); color: #fff;">
+            </div>
+          </div>
+          <div class="form-group mb-0 mt-15">
+            <label class="text-white" id="lbl_additionalFee">Additional Charges (₹)</label>
+            <input type="number" id="additionalFee" min="0" value="0">
+          </div>
+
+          <div class="calc-results">
+            <div class="res-row">
+              <span id="lbl_calcLicense">Trade License Fee:</span>
+              <span id="resFee">₹0.00</span>
+            </div>
+            <div class="res-row">
+              <span id="lbl_calcAdd">Additional Charges:</span>
+              <span id="resAdd">₹0.00</span>
+            </div>
+            <div class="res-row total">
+              <span id="lbl_calcTotal">Total Amount:</span>
+              <span id="resTotal">₹0.00</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 16. Surveyor Details -->
+        <section>
+          <h3 class="section-title" id="lbl_sec_surveyor">15. Surveyor Details</h3>
+          <div class="form-group">
+            <label id="lbl_survName">Surveyor Name *</label>
+            <input type="text" id="survName" required>
+          </div>
+          <div class="form-group">
+            <label id="lbl_asstName">Assistant Name</label>
+            <input type="text" id="asstName">
+          </div>
+          <div class="form-row">
+            <div class="form-group w-50">
+              <label id="lbl_survDate">Survey Date</label>
+              <input type="date" id="survDate" readonly>
+            </div>
+            <div class="form-group w-50">
+              <label id="lbl_survTime">Time</label>
+              <input type="time" id="survTime" readonly>
+            </div>
+          </div>
+        </section>
+
+        <!-- 16. Final Declaration -->
+        <section style="margin-bottom: 80px;">
+          <div class="checkbox-group">
+            <input type="checkbox" id="declaration" required>
+            <label for="declaration" id="lbl_declaration">"I confirm that the above information provided is
+              correct."</label>
+          </div>
+        </section>
+
+        <!-- 20. App Actions -->
+        <div class="bottom-actions">
+          <button type="submit" class="btn-submit" id="btnSubmit" style="width: 100%;">Submit Survey</button>
+        </div>
+
+      </form>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
